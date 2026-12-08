@@ -16,6 +16,7 @@ module capture_tb;
     reg [9:0] last_frame;
     reg [0:0] photo;
     reg [0:0] take;
+    reg [0:0] prefer_dark;
     reg [0:0] row_reset;
     reg [0:0] row_window;
     reg [9:0] row_frame;
@@ -32,6 +33,7 @@ module capture_tb;
     reg [9:0] row_last_frame;
     reg [0:0] row_photo;
     reg [0:0] row_take;
+    reg [0:0] row_prefer_dark;
 
     reg clk = 0;
     always #10 clk = ~clk;
@@ -73,6 +75,7 @@ module capture_tb;
         last_frame = 0;
         photo = 0;
         take = 0;
+        prefer_dark = 0;
         rows = 0;
         previous_ns = 0;
         if (!$value$plusargs("input=%s", input_path) || !$value$plusargs("wave=%s", wave_path))
@@ -83,7 +86,7 @@ module capture_tb;
         $dumpfile(wave_path);
         $dumpvars(0, capture_tb);
         while (!$feof(trace)) begin
-            read_fields = $fscanf(trace, "%d %h %h %h %h %h %h %h %h %h %h %h %h %h %h %h %h", timestamp_ns,
+            read_fields = $fscanf(trace, "%d %h %h %h %h %h %h %h %h %h %h %h %h %h %h %h %h %h", timestamp_ns,
                        row_reset,
                        row_window,
                        row_frame,
@@ -99,8 +102,9 @@ module capture_tb;
                        row_min_light,
                        row_last_frame,
                        row_photo,
-                       row_take);
-            if (read_fields == 17) begin
+                       row_take,
+                       row_prefer_dark);
+            if (read_fields == 18) begin
                 if (timestamp_ns < previous_ns)
                     $finish_and_return(4);
                 #(timestamp_ns - previous_ns);
@@ -121,6 +125,7 @@ module capture_tb;
             last_frame = row_last_frame;
             photo = row_photo;
             take = row_take;
+            prefer_dark = row_prefer_dark;
                 rows = rows + 1;
             end else if (!$feof(trace))
                 $finish_and_return(5);
